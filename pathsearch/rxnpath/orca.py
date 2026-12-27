@@ -8,7 +8,8 @@ from ase.io import read
 from ase.units import Bohr, Hartree
 
 # OMol25's own method and grids (arXiv 2505.08762). It used ORCA 6.0.0.
-OMOL25 = "! UKS wB97M-V def2-TZVPD def2/J RIJCOSX DEFGRID3 TightSCF"
+# SCNL: ORCA switches to self-consistent dispersion when it computes forces, so ask for it everywhere to keep energies comparable.
+OMOL25 = "! UKS wB97M-V SCNL def2-TZVPD def2/J RIJCOSX DEFGRID3 TightSCF"
 NAMES = ("reactant", "product", "ts")
 
 

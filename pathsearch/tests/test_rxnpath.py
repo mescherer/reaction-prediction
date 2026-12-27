@@ -13,7 +13,7 @@ def test_known_barrier(tmp_path):
     r = S.search(w(-.5), w(.5), DoubleWell(), multiplicity=2, out=tmp_path, images=5)
     assert r["passed"], r; assert r["barrier_eV"] == pytest.approx(.5, abs=1e-4); assert abs(r["reaction_energy_eV"]) < 1e-4; assert r["evaluations"] > 0
     assert json.loads((tmp_path / "result.json").read_text())["n_imaginary"] == 1
-    orca.write_inputs(tmp_path); assert "*xyz 0 2" in (tmp_path / "orca/ts/ts.inp").read_text()
+    orca.write_inputs(tmp_path); assert "*xyz 0 2" in (tmp_path / "orca/ts/ts.inp").read_text(); assert all("SCNL" in (tmp_path / f"orca/{n}/{n}.inp").read_text() for n in orca.NAMES)
 def test_orca_compare(tmp_path):
     S.search(w(-.5), w(.5), DoubleWell(), multiplicity=2, out=tmp_path, images=3); orca.write_inputs(tmp_path)
     for n, a in orca.structures(tmp_path).items():
