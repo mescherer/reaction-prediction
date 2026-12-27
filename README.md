@@ -56,4 +56,8 @@ For the MP2 checks, run `sherlock/make_paths.py`, submit `sherlock/mp2-paths/job
 
 The method, training data and path-search code are by Kuryla, Csányi, van Duin and Michaelides. Their repository has no licence, so nothing from it is copied here; the steps above download it. Please cite their paper. The models use [MACE](https://github.com/ACEsuit/mace).
 
+## License
+
+[MIT](LICENSE) for the code and text in this repository. It does not cover the authors' code, data or models.
+
 Most of the code and text here was written by AI agents (Claude, with checks by Codex), directed by the repository owner.
