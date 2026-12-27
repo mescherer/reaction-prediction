@@ -17,9 +17,11 @@ def test_known_barrier(tmp_path):
 def test_orca_compare(tmp_path):
     S.search(w(-.5), w(.5), DoubleWell(), multiplicity=2, out=tmp_path, images=3); orca.write_inputs(tmp_path)
     for n, a in orca.structures(tmp_path).items():
-        d = tmp_path / "orca" / n; (d / f"{n}.out").write_text("ORCA TERMINATED NORMALLY"); e = (a.get_potential_energy() + (.1 if n == "ts" else 0)) / units.Hartree
+        d = tmp_path / "orca" / n; e = (a.get_potential_energy() + (.1 if n == "ts" else 0)) / units.Hartree; (d / f"{n}.out").write_text(f"FINAL SINGLE POINT ENERGY   {e:.12f}\nORCA TERMINATED NORMALLY"); assert ("EnGrad" in (d / f"{n}.inp").read_text()) == (n == "ts")
         (d / f"{n}.engrad").write_text("# n\n 3\n# e\n %.12f\n# g\n" % e + "\n".join(" %.12f" % g for g in (-a.get_forces() * units.Bohr / units.Hartree).ravel()))
     c = orca.compare(tmp_path); assert c["barrier_error_eV"] == pytest.approx(-.1, abs=1e-6); assert c["ts_max_force_error"] < 1e-6
+    (tmp_path / "orca/reactant/reactant.out").write_text("FINAL SINGLE POINT ENERGY -1.0\naborted")
+    with pytest.raises(RuntimeError, match="did not finish"): orca.compare(tmp_path)
 def test_same_ends_fail_connection(tmp_path): assert not S.search(w(-.5), w(-.49), DoubleWell(), multiplicity=2, out=tmp_path, images=3, steps_path=5)["checks"]["connects_reactant_and_product"]
 def test_bad_input(tmp_path):
     with pytest.raises(ValueError, match="same atoms"): S.search(w(0), Atoms("HOO", w(0).positions), DoubleWell(), out=tmp_path)
