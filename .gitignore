@@ -1,0 +1,16 @@
+# Public repo: only what is listed here is published. Add new folders on purpose.
+/*
+!/.gitignore
+!/README.md
+!/repro/
+!/sherlock/
+!/output/
+# no local logs, authors' geometries or raw cluster output
+/sherlock/mp2-test/*
+!/sherlock/mp2-test/job.sh
+/sherlock/mp2-paths/*
+!/sherlock/mp2-paths/job.sh
+!/sherlock/mp2-paths/index.json
+!/sherlock/mp2-paths/results.npz
+/repro/authors_barriers.npz
+/output/barrier_comparison.png

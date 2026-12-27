@@ -1,0 +1,11 @@
+[project]
+name = "sn2-repro"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "ase>=3.30.0",
+    "mace-torch==0.3.6",
+    "matplotlib>=3.11.2",
+    "numpy<2",
+    "torch==2.4.1",
+]

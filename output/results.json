@@ -1,0 +1,26 @@
+{
+ "MP2 NEB, authors (climbing)": {
+  "barrier_eV": 0.2724,
+  "reaction_energy_eV": -1.7099
+ },
+ "Authors' stored MACE path": {
+  "barrier_eV": 0.2605,
+  "reaction_energy_eV": -1.7099
+ },
+ "MP2 on authors' stored path": {
+  "barrier_eV": 0.2653,
+  "reaction_energy_eV": -1.7099
+ },
+ "Authors' weights, our NEB": {
+  "barrier_eV": 0.2739,
+  "reaction_energy_eV": -1.7096
+ },
+ "Our weights, our NEB": {
+  "barrier_eV": 0.2749,
+  "reaction_energy_eV": -1.7088
+ },
+ "Our weights, tight climbing NEB": {
+  "barrier_eV": 0.2703,
+  "reaction_energy_eV": -1.7088
+ }
+}
