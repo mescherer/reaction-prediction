@@ -1,0 +1,76 @@
+# rxnpath: one path search, any model
+
+Give it a reactant and a product. It finds the path between them, refines the transition state, and checks the result. The model is a name on the command line, so the same method runs with every model.
+
+```sh
+uv sync --extra mace --extra orb          # MACE and OrbMol
+uv run --no-sync rxnpath models           # list the 12 built-in models
+uv run --no-sync rxnpath run reactions/sn2_f_etcl.toml --model mace-polar-m orbmol-v2
+uv run --no-sync rxnpath table runs
+```
+
+Weights download on first use and are checked against a stored fingerprint (SHA-256). Set `RXNPATH_MODELS` to choose the folder. The DPA4 models need libraries that clash with the others, so give them their own environment: `UV_PROJECT_ENVIRONMENT=.venv-dpa uv sync --extra dpa`, then run `.venv-dpa/bin/rxnpath`.
+
+## A reaction
+
+```toml
+name = "sn2_f_etcl"
+charge = -1
+multiplicity = 1            # 1 = all electrons paired, 2 = radical
+reactant = "sn2_f_etcl_r.xyz"
+product = "sn2_f_etcl_p.xyz"  # same atoms, in the same order
+```
+
+## What it does
+
+1. Relaxes both ends, and warns if a bond changes.
+2. Finds a rough path (climbing-image nudged elastic band).
+3. Refines its highest point to a transition state ([Sella](https://github.com/zadorlab/sella)).
+4. Checks three things: the forces are near zero, there is exactly one imaginary vibration, and sliding downhill both ways reaches the reactant and the product. A search passes only if all three hold.
+
+Each search saves its structures and a `result.json` with every setting, package version and the model's fingerprint. Barriers are electronic energies measured from the relaxed reactant structure, without temperature or solvent effects.
+
+## Results so far
+
+Three small tests: one neutral reaction, one ion, one radical. Barriers in kcal/mol:
+
+| Model | HCN → HNC | F⁻ + CH₃CH₂Cl → CH₃CH₂F + Cl⁻ | CH₃ + CH₄ → CH₄ + CH₃ |
+|---|---|---|---|
+| MACE-OMOL-0 | 46.9 | 6.1 | 17.1 |
+| MACE-POLAR-1-M | 46.1 | 6.2 | 17.9 |
+| MACE-POLAR-1-S | 50.0 | 6.4 | 19.3 |
+| OrbMol v2 | 45.4 | 6.3 | 18.0 |
+| OrbMol v1 | 47.8 | 6.6 | 17.8 |
+| DPA4 Plus | 46.3 | 6.1 | 17.3 |
+| DPA4 Air | 45.0 | 6.8 | 18.0 |
+
+All 21 searches passed the three checks, in 0.4 to 1.6 minutes each on an Apple M2 CPU. For the SN2 reaction, our separate MP2 result is 6.3 kcal/mol (0.272 eV).
+
+These compare the models with each other. They have **not** yet been checked against OMol25's own quantum method.
+
+**Turning the molecule should not change its energy.** For some models it does slightly, which limits how precise their barriers can be (`tests/check_symmetry.py`, three molecules, 12 orientations):
+
+| Model | Largest energy change (meV) |
+|---|---|
+| MACE-OMOL-0, MACE-POLAR-1-S, DPA4 Air and Plus | 0.001 or less |
+| MACE-POLAR-1-L | 4 |
+| MACE-POLAR-1-M | 6 |
+| OrbMol v2 | 8 |
+| OrbMol v1 | 9 |
+
+## Add a model
+
+- **Quick:** write a function that takes `(charge, multiplicity, device)` and returns an [ASE](https://ase-lib.org/) calculator, then use `--model my_module:my_function`.
+- **Permanent:** add one line to `MODELS` in `rxnpath/models.py`.
+
+## Check with quantum chemistry
+
+`rxnpath orca-write RUN` writes inputs at OMol25's own level (ωB97M-V/def2-TZVPD). After running them, `rxnpath orca-check RUN` reports the barrier error and the force still left at the model's transition state. Job scripts for a Slurm cluster are in `slurm/`; they have not been run yet.
+
+## Limits
+
+- One step at a time. If the path has a dip, it warns that there may be an intermediate.
+- One spin state per search.
+- You supply both ends. It does not discover new reactions.
+
+Tests: `uv run --no-sync pytest tests`. Model licences differ from this code's: MACE models are for academic use, DPA4 for non-commercial use, OrbMol is Apache 2.0.

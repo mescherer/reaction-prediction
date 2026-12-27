@@ -1,0 +1,6 @@
+# Anion: F- + CH3CH2Cl -> CH3CH2F + Cl-
+name = "sn2_f_etcl"
+charge = -1
+multiplicity = 1
+reactant = "sn2_f_etcl_r.xyz"
+product = "sn2_f_etcl_p.xyz"

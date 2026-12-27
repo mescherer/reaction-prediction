@@ -1,0 +1,63 @@
+{
+ "reaction": "ch3_ch4",
+ "model": "dpa4-air",
+ "passed": true,
+ "checks": {
+  "ts_converged": true,
+  "one_imaginary_mode": true,
+  "connects_reactant_and_product": true
+ },
+ "warnings": [],
+ "barrier_eV": 0.778655556961894,
+ "reverse_barrier_eV": 0.9661670308560133,
+ "reaction_energy_eV": -0.18751147389411926,
+ "barrier_kcal": 17.956223856184472,
+ "reaction_energy_kcal": -4.324117346549253,
+ "path_top_eV": 4.928937964141369,
+ "imaginary_cm1": -1789.83359532892,
+ "n_imaginary": 1,
+ "ts_max_force": 0.0032925832331336907,
+ "charge": 0,
+ "multiplicity": 2,
+ "formula": "CH4CH3",
+ "evaluations": 621,
+ "seconds": {
+  "ends": 5.3,
+  "path": 25.5,
+  "ts": 3.6,
+  "checks": 7.5
+ },
+ "settings": {
+  "images": 8,
+  "spring": 0.1,
+  "nudge": 0.02,
+  "seed": 0,
+  "allow_inversion": false,
+  "fmax_ends": 0.02,
+  "fmax_path": 0.3,
+  "fmax_climb": 0.2,
+  "fmax_ts": 0.01,
+  "steps_ends": 500,
+  "steps_path": 200,
+  "steps_ts": 300,
+  "steps_down": 500,
+  "hessian_step": 0.01,
+  "imaginary_cutoff": 50.0
+ },
+ "meta": {
+  "weights_sha256": "7967e59eb0e9454f595a2116bec5daf6672b420c08c9d4d88a665ee363b9a1b6",
+  "licence": "CC-BY-NC-4.0",
+  "reference_method": "wB97M-V/def2-TZVPD"
+ },
+ "versions": {
+  "python": "3.12.14",
+  "machine": "arm64",
+  "rxnpath": "0.1.0",
+  "ase": "3.30.0",
+  "sella": "2.6.0",
+  "torch": "2.11.0",
+  "mace-torch": null,
+  "orb-models": null,
+  "deepmd-kit": "3.2.1"
+ }
+}

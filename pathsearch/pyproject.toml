@@ -1,0 +1,26 @@
+[project]
+name = "rxnpath"
+version = "0.1.0"
+description = "Reaction path search with interchangeable machine-learned potentials"
+requires-python = ">=3.12,<3.13"
+dependencies = ["ase>=3.30", "numpy", "scipy", "sella>=2.6"]
+
+[project.optional-dependencies]
+mace = ["mace-torch[polar]>=0.3.17", "torch~=2.13.0"]
+orb = ["orb-models>=0.7.0", "torch~=2.13.0"]
+dpa = ["deepmd-kit[torch]>=3.2.1"]
+
+[project.scripts]
+rxnpath = "rxnpath.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# The model families pin different e3nn versions, so they cannot share one environment.
+[tool.uv]
+conflicts = [[{ extra = "mace" }, { extra = "dpa" }], [{ extra = "orb" }, { extra = "dpa" }]]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]

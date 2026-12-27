@@ -6,6 +6,7 @@
 !/repro/
 !/sherlock/
 !/output/
+!/pathsearch/
 # no local logs, authors' geometries or raw cluster output
 /sherlock/mp2-test/*
 !/sherlock/mp2-test/job.sh
@@ -15,3 +16,8 @@
 !/sherlock/mp2-paths/results.npz
 /repro/authors_barriers.npz
 /output/barrier_comparison.png
+/pathsearch/.venv-dpa/
+/pathsearch/runs/
+/pathsearch/**/*.log
+/pathsearch/**/orca/
+/pathsearch/slurm-*.out

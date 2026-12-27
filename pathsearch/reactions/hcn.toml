@@ -1,0 +1,6 @@
+# Neutral: HCN -> HNC, hydrogen shift
+name = "hcn"
+charge = 0
+multiplicity = 1
+reactant = "hcn_r.xyz"
+product = "hcn_p.xyz"

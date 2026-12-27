@@ -29,6 +29,7 @@ Full write-up with all figures: [output/report.md](output/report.md)
 |---|---|
 | `repro/` | Training, path search, evaluation and figures |
 | `sherlock/` | MP2 inputs, Slurm jobs and checks (ORCA 5.0.3) |
+| `pathsearch/` | [Reusable path search](pathsearch/README.md) that works with any of 12 published models |
 | `output/` | Report, figures, and `our_path_mp2.xyz`: our path with model and MP2 energies and forces |
 
 ## Reproduce
@@ -54,7 +55,7 @@ For the MP2 checks, run `sherlock/make_paths.py`, submit `sherlock/mp2-paths/job
 
 ## Credit
 
-The method, training data and path-search code are by Kuryla, Csányi, van Duin and Michaelides. Their repository has no licence, so nothing from it is copied here; the steps above download it. Please cite their paper. The models use [MACE](https://github.com/ACEsuit/mace).
+The method, training data and path-search code are by Kuryla, Csányi, van Duin and Michaelides. Their repository has no licence, so its code, data and models are not copied here; the steps above download them. The two end structures in `our_path_mp2.xyz` come from their inputs. Please cite their paper. The models use [MACE](https://github.com/ACEsuit/mace).
 
 ## License
 

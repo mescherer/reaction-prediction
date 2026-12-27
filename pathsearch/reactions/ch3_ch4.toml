@@ -1,0 +1,6 @@
+# Radical: CH3 + CH4 -> CH4 + CH3, hydrogen-atom transfer
+name = "ch3_ch4"
+charge = 0
+multiplicity = 2
+reactant = "ch3_ch4_r.xyz"
+product = "ch3_ch4_p.xyz"
