@@ -13,7 +13,7 @@
 #SBATCH --output=slurm-%j.out
 set -eu
 module purge
-module load chemistry "${ORCA_MODULE:-orca/6.1.0}"
+module load chemistry "${ORCA_MODULE:-orca/6.0.0}"
 export OMP_NUM_THREADS=1 ORCA="$(command -v orca)" HERE=$SLURM_SUBMIT_DIR WORK=${L_SCRATCH_JOB:-$(mktemp -d)}
 one() {  # run on the node's own disk, copy back only what the check needs
   n=$(basename "$1" .inp); d=$(dirname "$1"); t=$(mktemp -d "$WORK/XXXXXX"); cp "$1" "$t/"; cd "$t"; s=$SECONDS
