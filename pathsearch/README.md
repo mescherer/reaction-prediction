@@ -65,7 +65,7 @@ These compare the models with each other. They have **not** yet been checked aga
 
 ## Check with quantum chemistry
 
-`rxnpath orca-write RUN` writes inputs at OMol25's own level (ωB97M-V/def2-TZVPD). After running them, `rxnpath orca-check RUN` reports the barrier error and the force still left at the model's transition state. Job scripts for a Slurm cluster are in `slurm/`; they have not been run yet.
+`rxnpath orca-write RUN` writes inputs at OMol25's own level (ωB97M-V/def2-TZVPD), with forces only at the transition state, where they are used. After running them, `rxnpath orca-check RUN` reports the barrier error and the force still left at the model's transition state. Job scripts for a Slurm cluster are in `slurm/`; they have not been run yet.
 
 ## Limits
 
