@@ -19,7 +19,7 @@ from .models import tag
 
 KCAL = units.kcal / units.mol
 DEFAULTS = dict(images=8, spring=0.1, nudge=0.02, seed=0, allow_inversion=False, fmax_ends=0.02, fmax_path=0.30, fmax_climb=0.20, fmax_ts=0.01,
-                steps_ends=500, steps_path=200, steps_ts=300, steps_down=500, hessian_step=0.01, imaginary_cutoff=50.0)
+                steps_ends=500, steps_path=200, steps_ts=300, steps_down=500, hessian_step=0.01, imaginary_cutoff=50.0, max_gap=4.0)
 
 
 class Cached(Calculator):
@@ -53,6 +53,15 @@ def bonds(atoms, scale=1.25):
     d = atoms.get_all_distances()
     i, j = np.where(np.triu(d < scale * (r[:, None] + r), 1))
     return set(zip(i.tolist(), j.tolist()))
+
+
+def gap(atoms):
+    """Largest distance from one separate molecule to its nearest other one (0 if everything is bonded together)."""
+    part = np.arange(len(atoms))
+    for i, j in bonds(atoms):
+        part[part == part[j]] = part[i]
+    d = atoms.get_all_distances()
+    return max((d[part == p][:, part != p].min() for p in set(part.tolist())), default=0.0) if len(set(part.tolist())) > 1 else 0.0
 
 
 def swapped(reactant, product):
@@ -130,6 +139,8 @@ def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="r
     for a, b, s in ((R, want[0], "reactant"), (P, want[1], "product")):
         if bonds(a) != b:
             warn.append(f"bonds of the {s} changed during relaxation")
+        if gap(a) > o["max_gap"]:
+            warn.append(f"molecules in the {s} drifted {gap(a):.1f} A apart: some models jump in energy when molecules leave each other's range")
     ends = bonds(R), bonds(P)
     mirrored = swapped(R, P)
     if mirrored and not o["allow_inversion"]:

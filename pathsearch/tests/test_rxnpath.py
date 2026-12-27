@@ -47,3 +47,5 @@ def test_cache_saves_work_and_sees_charge():
 def test_swapped_hydrogens_are_caught():
     a = molecule("CH4"); b = a.copy(); b.positions[[1, 2]] = b.positions[[2, 1]]; assert S.swapped(a, a) == [] and S.swapped(a, b) == [0]
     c = a.copy(); c.positions[[1, 2, 3]] = c.positions[[2, 3, 1]]; assert S.swapped(a, c) == []
+def test_drifting_molecules_are_measured():
+    a = molecule("CH4"); b = a.copy(); b.translate((8, 0, 0)); assert S.gap(a) == 0; d = (a + b).get_all_distances()[:5, 5:].min(); assert S.gap(a + b) == pytest.approx(d); assert d > S.DEFAULTS["max_gap"]

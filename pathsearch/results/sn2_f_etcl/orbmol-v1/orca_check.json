@@ -1,0 +1,9 @@
+{
+ "barrier_model_eV": 0.2855094624683261,
+ "barrier_reference_eV": 0.2548741629034339,
+ "reaction_energy_model_eV": -1.015905901145743,
+ "reaction_energy_reference_eV": -1.0249748802489194,
+ "ts_max_force_reference": 0.14473083696538047,
+ "ts_max_force_error": 0.14964288176256055,
+ "barrier_error_eV": 0.030635299564892193
+}

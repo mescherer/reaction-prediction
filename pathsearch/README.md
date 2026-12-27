@@ -46,7 +46,25 @@ Three small tests: one neutral reaction, one ion, one radical. Barriers in kcal/
 
 All 21 searches passed the three checks, in 0.4 to 1.6 minutes each on an Apple M2 CPU. For the SN2 reaction, our separate MP2 result is 6.3 kcal/mol (0.272 eV).
 
-These compare the models with each other. They have **not** yet been checked against OMol25's own quantum method.
+### Checked against the quantum method they learned from
+
+An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structures each model found. Barrier error in kcal/mol (model minus ORCA, same structures):
+
+| Model | HCN → HNC | F⁻ + CH₃CH₂Cl | CH₃ + CH₄ | Mean size |
+|---|---|---|---|---|
+| OrbMol v2 | +1.0 | +0.5 | +0.7 | 0.7 |
+| DPA4 Plus | +1.8 | +0.3 | −0.1 | 0.7 |
+| DPA4 Air | +0.6 | +1.0 | +0.9 (see below) | 0.8 |
+| MACE-POLAR-1-M | +1.7 | +0.2 | +0.6 | 0.8 |
+| MACE-OMOL-0 | +2.4 | +0.4 | −0.2 | 1.0 |
+| OrbMol v1 | +3.3 | +0.7 | +0.4 | 1.5 |
+| MACE-POLAR-1-S | +5.6 | +0.6 | +1.4 | 2.5 |
+| *ORCA barrier* | *44.4–44.5* | *5.8–5.9* | *17.1–17.9* | |
+
+- **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this.
+- **The structures are better than the energies.** ORCA gives nearly the same barrier whichever model found the structures, so one ORCA calculation per structure repairs most of the error.
+- **DPA4 jumps when molecules separate.** For CH₃ + CH₄ the energy drops suddenly once the two molecules leave each other's range (about 6 Å apart, carbon to carbon): by 4.3 kcal/mol for Air and 1.2 for Plus. It should stay flat. The Air search ended with its product past that point, so its reaction energy came out as −4.3 instead of 0, although it passed all three checks. Searches now warn when molecules drift more than 4 Å apart.
+- Three small reactions are too few to rank the models. ORCA's own transition states were not searched for.
 
 **Turning the molecule should not change its energy.** For some models it does slightly, which limits how precise their barriers can be (`tests/check_symmetry.py`, three molecules, 12 orientations):
 
@@ -65,7 +83,7 @@ These compare the models with each other. They have **not** yet been checked aga
 
 ## Check with quantum chemistry
 
-`rxnpath orca-write RUN` writes inputs at OMol25's own level (ωB97M-V/def2-TZVPD), with forces only at the transition state, where they are used. After running them, `rxnpath orca-check RUN` reports the barrier error and the force still left at the model's transition state. Job scripts for a Slurm cluster are in `slurm/`; they have not been run yet.
+`rxnpath orca-write RUN` writes inputs at OMol25's own level (ωB97M-V/def2-TZVPD), with forces only at the transition state, where they are used. After running them, `rxnpath orca-check RUN` reports the barrier error and the force still left at the model's transition state. Job scripts for a Slurm cluster are in `slurm/`: `orca.sh` ran all 63 in 15 minutes on 16 cores; `search.sh` (GPU) has not been run yet.
 
 ## Limits
 
