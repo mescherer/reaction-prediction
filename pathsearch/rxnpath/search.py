@@ -137,11 +137,24 @@ def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="r
             warn.append(f"{stage} did not converge")
         return a
 
+    def settle(a, stage):
+        """Relaxing cannot leave a perfectly balanced point, such as an eclipsed methyl. Push off along the unstable motion."""
+        for _ in range(3):
+            freq, modes = frequencies(a, o["hessian_step"]); k = int(np.argmin(freq))
+            if freq[k] >= -o["imaginary_cutoff"]:
+                return
+            e0 = a.get_potential_energy(); d = (modes[:, k] / np.sqrt(np.repeat(a.get_masses(), 3))).reshape(-1, 3)
+            a.positions += 0.15 * d / np.linalg.norm(d, axis=1).max(); relax(a, stage, o["fmax_ends"], o["steps_ends"])
+            warn.append(f"the {stage} was balanced on a barrier ({freq[k]:.0f} cm-1); pushed off and relaxed again ({(a.get_potential_energy() - e0) / KCAL:+.1f} kcal/mol)")
+        if frequencies(a, o["hessian_step"])[0].min() < -o["imaginary_cutoff"]:
+            warn.append(f"the {stage} is still not a true minimum")
+
     # 1. Relax both ends, and stop if a bond changed: the search would then be for another reaction.
     R, P = (tag(a.copy(), charge, multiplicity) for a in (reactant, product))
     want = bonds(R), bonds(P)
     relax(R, "reactant", o["fmax_ends"], o["steps_ends"]); relax(P, "product", o["fmax_ends"], o["steps_ends"])
     for a, b, s in ((R, want[0], "reactant"), (P, want[1], "product")):
+        settle(a, s)
         if bonds(a) != b:
             warn.append(f"bonds of the {s} changed during relaxation")
         if gap(a) > o["max_gap"]:

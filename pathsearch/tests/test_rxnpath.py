@@ -51,3 +51,7 @@ def test_drifting_molecules_are_measured():
     a = molecule("CH4"); b = a.copy(); b.translate((8, 0, 0)); assert S.gap(a) == 0; d = (a + b).get_all_distances()[:5, 5:].min(); assert S.gap(a + b) == pytest.approx(d); assert d > S.DEFAULTS["max_gap"]
 
 def test_unsettled_path_is_flagged(): assert S.unsettled([0, 4.9, -.2], .78) and not S.unsettled([0, .785, 0], .78)
+
+def test_sn2_product_is_staggered():
+    from ase.io import read; a = read(pathlib.Path(S.__file__).parent.parent / "reactions/sn2_f_etcl_p.xyz"); s = a.get_chemical_symbols(); f = s.index("F"); c = min((i for i, x in enumerate(s) if x == "C"), key=lambda i: a.get_distance(i, f)); m = next(i for i, x in enumerate(s) if x == "C" and i != c)
+    assert min(abs((a.get_dihedral(f, c, m, h) + 180) % 360 - 180) for h, x in enumerate(s) if x == "H" and a.get_distance(h, m) < 1.3) == pytest.approx(60, abs=3)
