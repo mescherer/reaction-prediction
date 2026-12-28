@@ -7,6 +7,7 @@
 !/sherlock/
 !/output/
 !/pathsearch/
+!/docs/
 # no local logs, authors' geometries or raw cluster output
 /sherlock/mp2-test/*
 !/sherlock/mp2-test/job.sh

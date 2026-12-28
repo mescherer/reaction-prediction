@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reaction animations</title>
+<style>:root{--bg:#f7f7f5;--card:#fff;--ink:#222;--dim:#5f5f5f;--line:#ddd;--blue:#2b6cb0}@media(prefers-color-scheme:dark){:root{--bg:#191a1c;--card:#232528;--ink:#eee;--dim:#aaa;--line:#3b3e43;--blue:#6aa9e9}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:40px 16px}h1{font-size:28px;margin:0 0 8px}p{margin:4px 0;color:var(--dim)}a{color:var(--blue)}
+ul{list-style:none;padding:0;margin:24px 0}li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}li a{font-weight:600;font-size:19px}</style></head><body><main>
+<h1>Reaction animations</h1><p>Three small reactions in 3D. Drag to rotate, press Play to watch, and click two atoms to measure a distance.</p>
+<ul><li><a href="sn2.html">SN2: fluoride + ethyl chloride</a><p>Fluoride pushes in from one side while chloride leaves from the other.</p></li><li><a href="radical.html">Radical hydrogen transfer: CH₃ + CH₄</a><p>A hydrogen atom moves between two carbons. Both ends are the same molecules, so the energy curve is symmetric.</p></li><li><a href="hcn-to-hnc.html">Hydrogen migration: HCN to HNC</a><p>The hydrogen swings around from carbon to nitrogen. The calculated points are far apart near the top, so much of the swing is drawn in.</p></li></ul>
+<p>Paths were found with OrbMol v2, a machine-learned model, in the gas phase. Only the dots on each energy curve are calculated; the frames between them are drawn for smooth motion.</p>
+<p><a href="https://github.com/mescherer/reaction-prediction">Code and data</a> · Viewer: <a href="https://3dmol.org">3Dmol.js</a> (<a href="3Dmol-LICENSE.txt">licence</a>)</p></main></body></html>

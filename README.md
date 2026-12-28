@@ -6,6 +6,8 @@ Can a machine-learned model of atomic energies and forces predict how a reaction
 
 ![Our models against MP2](output/figures/fig8_mp2_check.png)
 
+**[Watch three reactions in 3D](https://mescherer.github.io/reaction-prediction/)** in your browser: an SN2 reaction, a radical hydrogen transfer, and HCN to HNC.
+
 ## Results
 
 | Barrier | eV |
