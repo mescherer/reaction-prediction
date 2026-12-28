@@ -49,3 +49,5 @@ def test_swapped_hydrogens_are_caught():
     c = a.copy(); c.positions[[1, 2, 3]] = c.positions[[2, 3, 1]]; assert S.swapped(a, c) == []
 def test_drifting_molecules_are_measured():
     a = molecule("CH4"); b = a.copy(); b.translate((8, 0, 0)); assert S.gap(a) == 0; d = (a + b).get_all_distances()[:5, 5:].min(); assert S.gap(a + b) == pytest.approx(d); assert d > S.DEFAULTS["max_gap"]
+
+def test_unsettled_path_is_flagged(): assert S.unsettled([0, 4.9, -.2], .78) and not S.unsettled([0, .785, 0], .78)

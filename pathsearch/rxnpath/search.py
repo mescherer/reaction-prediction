@@ -109,6 +109,11 @@ def frozen(atoms, calc, **info):
     return a
 
 
+def unsettled(path_energies, ts_energy, margin=2.0):
+    """True if the rough path is still far above the refined transition state (margin in kcal/mol)."""
+    return bool(max(path_energies) - ts_energy > margin * KCAL)
+
+
 def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="reaction", model="custom", meta=None, **options):
     """Run the whole search. Writes path.xyz, ts.xyz and result.json to `out` and returns the result dictionary."""
     unknown = set(options) - set(DEFAULTS)
@@ -185,6 +190,8 @@ def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="r
     clock("checks")
 
     TS = frozen(ts, calc, imaginary_cm1=float(freq[0])); eR, eP, eT = R.get_potential_energy(), P.get_potential_energy(), TS.get_potential_energy()
+    if unsettled(e, eT):
+        warn.append(f"path structures lie up to {(e.max() - eT) / KCAL:.0f} kcal/mol above the transition state: the path did not settle, so trust only the transition state and the ends")
     write(out / "ts.xyz", TS); write(out / "ends.xyz", [frozen(R, calc), frozen(P, calc)]); write(out / "down.xyz", [frozen(a, calc) for a in down])
 
     def v(p):

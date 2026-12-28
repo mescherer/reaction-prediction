@@ -66,6 +66,7 @@ An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structur
 - **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this.
 - **The structures are better than the energies.** ORCA gives nearly the same barrier whichever model found the structures, so one ORCA calculation per structure repairs most of the error.
 - **DPA4 jumps when molecules separate.** For CH₃ + CH₄ the energy drops suddenly once the two molecules leave each other's range (about 6 Å apart, carbon to carbon): by 4.3 kcal/mol for Air and 1.2 for Plus. It should stay flat. The Air search ended with its product past that point, so its reaction energy came out as −4.3 instead of 0, although it passed all three checks. Searches now warn when molecules drift more than 4 Å apart.
+- **One path did not settle.** In the DPA4 Air search for CH₃ + CH₄, the rough path still peaks at 114 kcal/mol, although the transition state refined from it (18.0) is sound and passed all three checks. Do not use that path as a picture of the motion. New searches warn about this.
 - Three small reactions are too few to rank the models. ORCA's own transition states were not searched for.
 
 **Turning the molecule should not change its energy.** For some models it does slightly, which limits how precise their barriers can be (`tests/check_symmetry.py`, three molecules, 12 orientations):
