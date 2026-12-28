@@ -8,24 +8,24 @@
   "connects_reactant_and_product": true
  },
  "warnings": [],
- "barrier_eV": 0.2639715261757374,
- "reverse_barrier_eV": 1.2887956984341145,
- "reaction_energy_eV": -1.024824172258377,
- "barrier_kcal": 6.0873280531948515,
- "reaction_energy_kcal": -23.633007028293683,
- "path_top_eV": 0.2789923958480358,
- "imaginary_cm1": -467.24896810168235,
+ "barrier_eV": 0.2639663517475128,
+ "reverse_barrier_eV": 1.4410246461629868,
+ "reaction_energy_eV": -1.177058294415474,
+ "barrier_kcal": 6.087208728044343,
+ "reaction_energy_kcal": -27.143609311372668,
+ "path_top_eV": 0.281187167391181,
+ "imaginary_cm1": -466.8250261370798,
  "n_imaginary": 1,
- "ts_max_force": 0.00462621951780479,
+ "ts_max_force": 0.005655979017821659,
  "charge": -1,
  "multiplicity": 1,
  "formula": "C2ClH5F",
- "evaluations": 363,
+ "evaluations": 733,
  "seconds": {
-  "ends": 7.3,
-  "path": 29.7,
-  "ts": 2.0,
-  "checks": 12.1
+  "ends": 19.0,
+  "path": 48.4,
+  "ts": 4.0,
+  "checks": 15.6
  },
  "settings": {
   "images": 8,
@@ -42,7 +42,8 @@
   "steps_ts": 300,
   "steps_down": 500,
   "hessian_step": 0.01,
-  "imaginary_cutoff": 50.0
+  "imaginary_cutoff": 50.0,
+  "max_gap": 4.0
  },
  "meta": {
   "weights_sha256": "79167a61dedefb6d0c242377369856e45acfb4ee76a9268ce74d1baae88bb67a",

@@ -1,9 +1,8 @@
 {
  "barrier_model_eV": 0.2668703598938009,
  "barrier_reference_eV": 0.2562107463745633,
- "reaction_energy_model_eV": -1.0398029613752442,
- "reaction_energy_reference_eV": -1.0249150098097743,
  "ts_max_force_reference": 0.13767276756584854,
  "ts_max_force_error": 0.1371702443340743,
- "barrier_error_eV": 0.01065961351923761
+ "barrier_error_eV": 0.01065961351923761,
+ "note": "ORCA ran on the first search, whose product had an eclipsed methyl. Reactant identical; transition state within 0.02 A and 0.3 meV of this one, so the barrier check still holds. Reaction energy not checked."
 }
