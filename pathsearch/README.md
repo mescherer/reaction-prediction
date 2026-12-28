@@ -61,6 +61,8 @@ An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structur
 | MACE-POLAR-1-S | +5.6 | +0.6 | +1.4 | 2.5 |
 | *ORCA barrier* | *44.4–44.5* | *5.8–5.9* | *17.1–17.9* | |
 
+![Barrier error of seven models against ORCA for three reactions](results/figures/fig1_model_error.png)
+
 - **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this.
 - **The structures are better than the energies.** ORCA gives nearly the same barrier whichever model found the structures, so one ORCA calculation per structure repairs most of the error.
 - **DPA4 jumps when molecules separate.** For CH₃ + CH₄ the energy drops suddenly once the two molecules leave each other's range (about 6 Å apart, carbon to carbon): by 4.3 kcal/mol for Air and 1.2 for Plus. It should stay flat. The Air search ended with its product past that point, so its reaction energy came out as −4.3 instead of 0, although it passed all three checks. Searches now warn when molecules drift more than 4 Å apart.
