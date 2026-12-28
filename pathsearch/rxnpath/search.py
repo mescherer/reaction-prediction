@@ -18,7 +18,7 @@ from ase.optimize import BFGS, FIRE
 from .models import tag
 
 KCAL = units.kcal / units.mol
-DEFAULTS = dict(images=8, spring=0.1, nudge=0.02, seed=0, allow_inversion=False, fmax_ends=0.02, fmax_path=0.30, fmax_climb=0.20, fmax_ts=0.01,
+DEFAULTS = dict(images=8, spring=0.1, nudge=0.02, seed=0, allow_inversion=False, check_conformers=True, fmax_ends=0.02, fmax_path=0.30, fmax_climb=0.20, fmax_ts=0.01,
                 steps_ends=500, steps_path=200, steps_ts=300, steps_down=500, hessian_step=0.01, imaginary_cutoff=50.0, max_gap=4.0)
 
 
@@ -100,6 +100,55 @@ def frequencies(atoms, step):
     return np.sign(w[keep]) * np.sqrt(np.abs(w[keep])) * k / units.invcm, v[:, keep]
 
 
+def settle(a, relax, cutoff=50.0, step=0.01):
+    """Relaxing cannot leave a perfectly balanced point, such as an eclipsed methyl: symmetry makes every force zero.
+    Push off along the unstable motion and relax again. Returns (is a true minimum, [(wavenumber, energy change in eV)])."""
+    moves = []
+    for attempt in range(4):
+        freq, modes = frequencies(a, step); k = int(np.argmin(freq)) if len(freq) else None
+        if k is None or freq[k] >= -cutoff:
+            return True, moves
+        if attempt < 3:
+            e0 = a.get_potential_energy(); d = (modes[:, k] / np.sqrt(np.repeat(a.get_masses(), 3))).reshape(-1, 3)
+            a.positions += 0.15 * d / np.linalg.norm(d, axis=1).max(); relax(a)
+            moves.append((float(freq[k]), a.get_potential_energy() - e0))
+    return False, moves
+
+
+def rotors(atoms):
+    """Single bonds that can turn: [(i, j, atoms on j's side)]. Leaves out rings, double bonds and end atoms."""
+    pairs = bonds(atoms); r = covalent_radii[atoms.numbers]; out = []
+    for i, j in sorted(pairs):
+        side, todo = {j}, [j]
+        while todo:
+            k = todo.pop()
+            for p in pairs - {(i, j)}:
+                if k in p:
+                    n = p[0] + p[1] - k
+                    if n not in side:
+                        side.add(n); todo.append(n)
+        ends_in_atom = len(side) == 1 or sum(i in p for p in pairs) == 1
+        if i not in side and not ends_in_atom and atoms.get_distance(i, j) > 0.9 * (r[i] + r[j]):
+            out.append((i, j, sorted(side)))
+    return out
+
+
+def lower_conformer(atoms, relax, margin=0.5):
+    """Turn each single bond in steps of 60 degrees, relax the best result, and return (structure, bond, energy change in eV)
+    if one lies more than `margin` kcal/mol lower, else None. One bond at a time, so it is a check, not a full conformer search."""
+    e0, want, best = atoms.get_potential_energy(), bonds(atoms), None
+    for i, j, side in rotors(atoms):
+        trials = []
+        for angle in range(60, 360, 60):
+            b = atoms.copy(); b.calc = atoms.calc; x = b[side]
+            x.rotate(angle, b.positions[j] - b.positions[i], center=b.positions[j]); b.positions[side] = x.positions
+            trials.append((b.get_potential_energy(), angle, b))
+        b = min(trials, key=lambda t: t[:2])[2]; relax(b); de = b.get_potential_energy() - e0
+        if bonds(b) == want and de < -margin * KCAL and (best is None or de < best[2]):
+            best = b, (i, j), de
+    return best
+
+
 def frozen(atoms, calc, **info):
     """Copy with energy and forces stored, safe to write to a file."""
     a = atoms.copy(); a.calc = calc
@@ -137,24 +186,20 @@ def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="r
             warn.append(f"{stage} did not converge")
         return a
 
-    def settle(a, stage):
-        """Relaxing cannot leave a perfectly balanced point, such as an eclipsed methyl. Push off along the unstable motion."""
-        for _ in range(3):
-            freq, modes = frequencies(a, o["hessian_step"]); k = int(np.argmin(freq))
-            if freq[k] >= -o["imaginary_cutoff"]:
-                return
-            e0 = a.get_potential_energy(); d = (modes[:, k] / np.sqrt(np.repeat(a.get_masses(), 3))).reshape(-1, 3)
-            a.positions += 0.15 * d / np.linalg.norm(d, axis=1).max(); relax(a, stage, o["fmax_ends"], o["steps_ends"])
-            warn.append(f"the {stage} was balanced on a barrier ({freq[k]:.0f} cm-1); pushed off and relaxed again ({(a.get_potential_energy() - e0) / KCAL:+.1f} kcal/mol)")
-        if frequencies(a, o["hessian_step"])[0].min() < -o["imaginary_cutoff"]:
-            warn.append(f"the {stage} is still not a true minimum")
-
     # 1. Relax both ends, and stop if a bond changed: the search would then be for another reaction.
     R, P = (tag(a.copy(), charge, multiplicity) for a in (reactant, product))
-    want = bonds(R), bonds(P)
+    want, minima_ok = (bonds(R), bonds(P)), True
     relax(R, "reactant", o["fmax_ends"], o["steps_ends"]); relax(P, "product", o["fmax_ends"], o["steps_ends"])
     for a, b, s in ((R, want[0], "reactant"), (P, want[1], "product")):
-        settle(a, s)
+        ok, moves = settle(a, lambda x: relax(x, s, o["fmax_ends"], o["steps_ends"]), o["imaginary_cutoff"], o["hessian_step"]); minima_ok &= ok
+        for f, de in moves:
+            warn.append(f"the {s} was balanced on a barrier ({f:.0f} cm-1); pushed off and relaxed again ({de / KCAL:+.1f} kcal/mol)")
+        if not ok:
+            warn.append(f"the {s} is still not a true minimum")
+        (out / f"{s}_lower.xyz").unlink(missing_ok=True)
+        if o["check_conformers"] and (low := lower_conformer(a, lambda x: relax(x, f"{s}_conformer", o["fmax_ends"], o["steps_ends"]))):
+            write(out / f"{s}_lower.xyz", frozen(low[0], calc))
+            warn.append(f"the {s} has a lower conformer ({low[2] / KCAL:+.1f} kcal/mol) after turning bond {low[1][0]}-{low[1][1]}: see {s}_lower.xyz, and use it unless you chose this one on purpose")
         if bonds(a) != b:
             warn.append(f"bonds of the {s} changed during relaxation")
         if gap(a) > o["max_gap"]:
@@ -212,7 +257,7 @@ def search(reactant, product, calc, charge=0, multiplicity=1, out="run", name="r
             return version(p)
         except PackageNotFoundError:
             return None
-    checks = dict(ts_converged=ts_force <= o["fmax_ts"] * 1.001, one_imaginary_mode=n_imag == 1, connects_reactant_and_product=bool(connects))
+    checks = dict(ts_converged=ts_force <= o["fmax_ts"] * 1.001, one_imaginary_mode=n_imag == 1, connects_reactant_and_product=bool(connects), ends_are_minima=minima_ok)
     result = dict(reaction=name, model=model, passed=all(checks.values()), checks=checks, warnings=warn,
                   barrier_eV=eT - eR, reverse_barrier_eV=eT - eP, reaction_energy_eV=eP - eR,
                   barrier_kcal=(eT - eR) / KCAL, reaction_energy_kcal=(eP - eR) / KCAL, path_top_eV=float(e[top] - e[0]),

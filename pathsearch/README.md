@@ -23,10 +23,16 @@ product = "sn2_f_etcl_p.xyz"  # same atoms, in the same order
 
 ## What it does
 
-1. Relaxes both ends, checks that each is a true minimum, and warns if a bond changes.
+1. Relaxes both ends and checks them (see below).
 2. Finds a rough path (climbing-image nudged elastic band).
 3. Refines its highest point to a transition state ([Sella](https://github.com/zadorlab/sella)).
-4. Checks three things: the forces are near zero, there is exactly one imaginary vibration, and sliding downhill both ways reaches the reactant and the product. A search passes only if all three hold.
+4. Checks four things: the forces are near zero, there is exactly one imaginary vibration, sliding downhill both ways reaches the reactant and the product, and both ends are true minima. A search passes only if all four hold. (The results below were made with the first three; the fourth was added later.)
+
+**Checking your starting structures.** A wrong guess for an end can relax to zero force and still be wrong, and every model will then agree on the wrong answer. So each end is tested in three ways:
+
+- **Is it balanced on a barrier?** Its vibrations are calculated. If one is unstable, the structure is pushed off, relaxed again, and you are told.
+- **Is there a lower conformer?** Each single bond is turned in 60° steps. If a structure more than 0.5 kcal/mol lower turns up, it is saved as `reactant_lower.xyz` or `product_lower.xyz` with a warning. It is not swapped in, because you may have chosen the higher one on purpose. Bonds are turned one at a time and rings are skipped, so this is not a full conformer search. Turn it off with `--set check_conformers=false`.
+- **Is it still the same molecule?** You are warned if a bond changed or the molecules drifted apart.
 
 Each search saves its structures and a `result.json` with every setting, package version and the model's fingerprint. Barriers are electronic energies measured from the relaxed reactant structure, without temperature or solvent effects.
 
@@ -66,7 +72,7 @@ An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structur
 - **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this.
 - **The structures are better than the energies.** ORCA gives nearly the same barrier whichever model found the structures, so one ORCA calculation per structure repairs most of the error.
 - **DPA4 jumps when molecules separate.** For CH₃ + CH₄ the energy drops suddenly once the two molecules leave each other's range (about 6 Å apart, carbon to carbon): by 4.3 kcal/mol for Air and 1.2 for Plus. It should stay flat. The Air search ended with its product past that point, so its reaction energy came out as −4.3 instead of 0, although it passed all three checks. Searches now warn when molecules drift more than 4 Å apart.
-- **Corrected 2026-12-28: the SN2 product.** Our first input had its methyl group eclipsed with the C–F bond, the top of a rotation barrier, and relaxing cannot leave a perfectly balanced point. The staggered product is 3 to 4 kcal/mol lower, so the reaction energy is about −27 kcal/mol, not −24. Barriers did not change. Searches now check that both ends are true minima. The ORCA check covers the barrier only; the new product has not been run with ORCA.
+- **Corrected 2026-12-28: the SN2 product.** Our first input had its methyl group eclipsed with the C–F bond, the top of a rotation barrier, and relaxing cannot leave a perfectly balanced point. The staggered product is 3 to 4 kcal/mol lower, so the reaction energy is about −27 kcal/mol, not −24. Barriers did not change. Searches now check both ends (see above). The ORCA check covers the barrier only; the new product has not been run with ORCA.
 - **One path did not settle.** In the DPA4 Air search for CH₃ + CH₄, the rough path still peaks at 114 kcal/mol, although the transition state refined from it (18.0) is sound and passed all three checks. Do not use that path as a picture of the motion. New searches warn about this.
 - Three small reactions are too few to rank the models. ORCA's own transition states were not searched for.
 

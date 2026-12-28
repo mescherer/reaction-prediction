@@ -55,3 +55,34 @@ def test_unsettled_path_is_flagged(): assert S.unsettled([0, 4.9, -.2], .78) and
 def test_sn2_product_is_staggered():
     from ase.io import read; a = read(pathlib.Path(S.__file__).parent.parent / "reactions/sn2_f_etcl_p.xyz"); s = a.get_chemical_symbols(); f = s.index("F"); c = min((i for i, x in enumerate(s) if x == "C"), key=lambda i: a.get_distance(i, f)); m = next(i for i, x in enumerate(s) if x == "C" and i != c)
     assert min(abs((a.get_dihedral(f, c, m, h) + 180) % 360 - 180) for h, x in enumerate(s) if x == "H" and a.get_distance(h, m) < 1.3) == pytest.approx(60, abs=3)
+
+class Springs(S.Calculator):
+    """Springs hold bonds and angles at a reference shape; atoms further apart repel, so staggered and anti are lowest."""
+    implemented_properties = ["energy", "forces"]
+    def __init__(self, ref):
+        super().__init__(); n = len(ref); A = np.zeros((n, n), int)
+        for i, j in S.bonds(ref): A[i, j] = A[j, i] = 1
+        self.near = (A + A @ A > 0) & ~np.eye(n, dtype=bool); self.far = ~self.near & ~np.eye(n, dtype=bool); self.d0 = ref.get_all_distances()
+    def calculate(self, atoms=None, properties=("energy",), system_changes=S.all_changes):
+        super().calculate(atoms, properties, system_changes); x = atoms.positions; v = x[:, None] - x; d = np.linalg.norm(v, axis=2) + np.eye(len(x))
+        e = np.where(self.near, 10 * (d - self.d0) ** 2, 0) + np.where(self.far, 20 / d ** 6, 0); g = np.where(self.near, 20 * (d - self.d0), 0) - np.where(self.far, 120 / d ** 7, 0)
+        self.results = {"energy": e.sum() / 2, "forces": -((g / d)[:, :, None] * v).sum(1)}
+def relaxed(a):
+    from ase.optimize import BFGS; BFGS(a, logfile=None, maxstep=.1).run(1e-4, 2000); return a
+def turned(a, angle):
+    i, j, side = next(r for r in S.rotors(a) if a.numbers[r[0]] == a.numbers[r[1]] == 6 and (len(a) < 10 or min(len(r[2]), len(a) - len(r[2])) > 4)); b = a.copy(); x = b[side]
+    x.rotate(angle, b.positions[j] - b.positions[i], center=b.positions[j]); b.positions[side] = x.positions; return b
+def test_eclipsed_guess_is_pushed_off():
+    ref = molecule("C2H6"); calc = Springs(ref); good = ref.copy(); good.calc = calc; relaxed(good); bad = turned(good, 60); bad.calc = calc; relaxed(bad)
+    gap = bad.get_potential_energy() - good.get_potential_energy(); assert gap > .01 and np.linalg.norm(bad.get_forces(), axis=1).max() < .005  # zero force, wrong structure
+    assert S.lower_conformer(bad, relaxed, margin=0)[2] == pytest.approx(-gap, abs=1e-3)  # the bond-turning check sees it on its own
+    ok, moves = S.settle(bad, relaxed, cutoff=20); assert ok and len(moves) == 1; assert bad.get_potential_energy() == pytest.approx(good.get_potential_energy(), abs=1e-3)
+    assert S.settle(good, relaxed, cutoff=20) == (True, []) and S.lower_conformer(good, relaxed, margin=.05) is None
+def test_wrong_conformer_is_reported():
+    ref = molecule("trans-butane"); calc = Springs(ref); anti = ref.copy(); anti.calc = calc; relaxed(anti); gauche = turned(anti, 120); gauche.calc = calc; relaxed(gauche)
+    assert S.settle(gauche, relaxed, cutoff=20) == (True, [])  # a true minimum, so only turning the bond can reveal it
+    low = S.lower_conformer(gauche, relaxed, margin=.05); assert low and low[2] == pytest.approx(anti.get_potential_energy() - gauche.get_potential_energy(), abs=1e-3); assert S.lower_conformer(anti, relaxed, margin=.05) is None
+def test_only_single_chain_bonds_turn():
+    n = lambda m: len(S.rotors(molecule(m))); assert [n(m) for m in ("CH4", "HCN", "C2H4", "C6H6", "C3H6_D3h", "C2H6", "trans-butane")] == [0, 0, 0, 0, 0, 1, 3]
+def test_end_that_is_not_a_minimum_fails(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "settle", lambda *a: (False, [])); r = S.search(w(-.5), w(.5), DoubleWell(), multiplicity=2, out=tmp_path, images=5); assert not r["passed"] and not r["checks"]["ends_are_minima"]
