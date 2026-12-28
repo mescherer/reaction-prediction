@@ -52,9 +52,9 @@ An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structur
 
 | Model | HCN → HNC | F⁻ + CH₃CH₂Cl | CH₃ + CH₄ | Mean size |
 |---|---|---|---|---|
-| OrbMol v2 | +1.0 | +0.5 | +0.7 | 0.7 |
+| OrbMol v2 | +0.9 | +0.5 | +0.7 | 0.7 |
 | DPA4 Plus | +1.8 | +0.3 | −0.1 | 0.7 |
-| DPA4 Air | +0.6 | +1.0 | +0.9 (see below) | 0.8 |
+| DPA4 Air | +0.6 | +0.9 | +0.9 (see below) | 0.8 |
 | MACE-POLAR-1-M | +1.7 | +0.2 | +0.6 | 0.8 |
 | MACE-OMOL-0 | +2.4 | +0.4 | −0.2 | 1.0 |
 | OrbMol v1 | +3.3 | +0.7 | +0.4 | 1.5 |
