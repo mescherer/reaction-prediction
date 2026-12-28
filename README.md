@@ -1,3 +1,5 @@
+Disclaimer: The code, figures, and quantum calculations in this project were all written and submitted by Claude Code. At the moment, the majority of the writing in the READMEs is all AI slop as well. This project is meant to be an investigation into the current capabilities of MLIPs for reaction prediction. So far, I have only played around with calculating single step transition states. As the project advances, I will work to clean up the slop on these pages. Please bear with me :)
+
 # Reaction prediction with machine-learned potentials
 
 Can a machine-learned model of atomic energies and forces predict how a reaction happens, and how much of its training can we generate ourselves? This is an open, in-progress project.
