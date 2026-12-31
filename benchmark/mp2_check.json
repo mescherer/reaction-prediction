@@ -1,0 +1,9 @@
+{
+ "structures": 21,
+ "mean_offset_meV": -3.137573440956961,
+ "largest_deviation_from_offset_meV": 0.49329787240518863,
+ "our_path_barrier_eV": [
+  0.2769929511778173,
+  0.2773365907887637
+ ]
+}

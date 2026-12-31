@@ -1,0 +1,51 @@
+{
+ "dpa4-air": {
+  "barrier_mp2": 55.16858695522128,
+  "reaction_energy_mp2": 19.465145080179884,
+  "ts_spin_square": 0.0,
+  "barrier_model": 45.03783619203171,
+  "barrier_wb97mv": 44.465095298403135
+ },
+ "dpa4-plus": {
+  "barrier_mp2": 55.129892412936286,
+  "reaction_energy_mp2": 19.471291411212633,
+  "ts_spin_square": 0.0,
+  "barrier_model": 46.276167347271816,
+  "barrier_wb97mv": 44.46616181789023
+ },
+ "mace-omol": {
+  "barrier_mp2": 55.06142350161733,
+  "reaction_energy_mp2": 19.473116967761957,
+  "ts_spin_square": 0.0,
+  "barrier_model": 46.88697077232127,
+  "barrier_wb97mv": 44.4605029393413
+ },
+ "mace-polar-m": {
+  "barrier_mp2": 55.23830177414657,
+  "reaction_energy_mp2": 19.473966571006898,
+  "ts_spin_square": 0.0,
+  "barrier_model": 46.09226928272749,
+  "barrier_wb97mv": 44.40502088665045
+ },
+ "mace-polar-s": {
+  "barrier_mp2": 54.757587119130996,
+  "reaction_energy_mp2": 19.46896236330276,
+  "ts_spin_square": 0.0,
+  "barrier_model": 49.99346099868317,
+  "barrier_wb97mv": 44.41838273954893
+ },
+ "orbmol-v1": {
+  "barrier_mp2": 55.05592106925765,
+  "reaction_energy_mp2": 19.51048078385257,
+  "ts_spin_square": 0.0,
+  "barrier_model": 47.76663305174948,
+  "barrier_wb97mv": 44.4639204105351
+ },
+ "orbmol-v2": {
+  "barrier_mp2": 55.05608137441419,
+  "reaction_energy_mp2": 19.470297521867963,
+  "ts_spin_square": 0.0,
+  "barrier_model": 45.40434046871501,
+  "barrier_wb97mv": 44.454819490033096
+ }
+}

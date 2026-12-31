@@ -69,7 +69,7 @@ An AI agent ran 63 ORCA 6.0.0 calculations (ωB97M-V/def2-TZVPD) on the structur
 
 ![Barrier error of seven models against ORCA for three reactions](results/figures/fig1_model_error.png)
 
-- **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this.
+- **Shared error is real.** 19 of 21 barriers are too high, and all seven for HCN. Agreement between models did not reveal this. But ORCA's DFT method is itself too low for all three reactions when judged by coupled cluster, so the models land closer to that than this table suggests ([benchmark](../benchmark/README.md)).
 - **The structures are better than the energies.** ORCA gives nearly the same barrier whichever model found the structures, so one ORCA calculation per structure repairs most of the error.
 - **DPA4 jumps when molecules separate.** For CH₃ + CH₄ the energy drops suddenly once the two molecules leave each other's range (about 6 Å apart, carbon to carbon): by 4.3 kcal/mol for Air and 1.2 for Plus. It should stay flat. The Air search ended with its product past that point, so its reaction energy came out as −4.3 instead of 0, although it passed all three checks. Searches now warn when molecules drift more than 4 Å apart.
 - **Corrected 2026-12-28: the SN2 product.** Our first input had its methyl group eclipsed with the C–F bond, the top of a rotation barrier, and relaxing cannot leave a perfectly balanced point. The staggered product is 3 to 4 kcal/mol lower, so the reaction energy is about −27 kcal/mol, not −24. Barriers did not change. Searches now check both ends (see above). The ORCA check covers the barrier only; the new product has not been run with ORCA.

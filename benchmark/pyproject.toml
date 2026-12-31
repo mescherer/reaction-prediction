@@ -1,0 +1,6 @@
+[project]
+name = "mp2-benchmark"
+version = "0.1.0"
+description = "MP2 and coupled-cluster checks of the benchmark barriers, run locally with PySCF"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pyscf==2.15.0", "ase", "numpy", "matplotlib"]
